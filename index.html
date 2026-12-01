@@ -23,16 +23,33 @@
 
 <header>
   <h1>Kanbanões</h1>
+
+  <button id="mobile-kanban-picker" class="mobile-only-inline" title="Escolher kanban">
+    <span id="mobile-kanban-name">—</span> ▾
+  </button>
+
   <button id="quickadd-open" class="primary" title="Novo item rápido (N)">⚡ Novo</button>
+
+  <button id="login-btn" class="ghost hidden" title="Entrar">Entrar</button>
+  <span id="user-indicator" class="user-indicator hidden">
+    <span id="user-email"></span>
+    <button id="signout-btn" class="ghost tiny" title="Sair">Sair</button>
+  </span>
+
   <div class="spacer"></div>
-  <button id="search-open" title="Buscar (Ctrl+K / Cmd+K)">🔍 Buscar</button>
-  <button id="open-pool" title="A fazer (todos os kanbans)">🎲 A fazer</button>
-  <button id="add-kanban" class="primary">+ kanban</button>
-  <button id="add-panel">+ painel</button>
-  <button id="import-open">Importar Trello</button>
-  <button id="backup-open" title="Backup / importar (Ctrl+Shift+E)">💾 Backup</button>
-  <button id="theme-toggle" title="Alternar tema">🌗</button>
+
+  <button id="search-open" class="desktop-only" title="Buscar (Ctrl+K)">🔍 Buscar</button>
+  <button id="open-pool" class="desktop-only" title="A fazer (todos os kanbans)">🎲 A fazer</button>
+  <button id="add-kanban" class="primary desktop-only">+ kanban</button>
+  <button id="add-panel" class="desktop-only">+ painel</button>
+  <button id="import-open" class="desktop-only">Importar Trello</button>
+  <button id="backup-open" class="desktop-only" title="Backup">💾 Backup</button>
+  <button id="theme-toggle" class="desktop-only" title="Alternar tema">🌗</button>
+
+  <button id="mobile-menu-btn" class="mobile-only-inline" title="Menu">⋮</button>
 </header>
+
+<div id="mobile-tabs" class="mobile-tabs hidden"></div>
 
 <main id="panels"></main>
 
@@ -47,6 +64,10 @@
       <div id="deps-selected" class="dep-chips"></div>
       <input type="text" id="dep-search" placeholder="Buscar item por título…" autocomplete="off">
       <div id="dep-results" class="dep-results"></div>
+    </fieldset>
+    <fieldset id="f-move-wrap" class="mobile-only">
+      <legend>Mover para</legend>
+      <select id="f-move" class="field-select"></select>
     </fieldset>
     <div class="modal-actions">
       <button id="f-save" class="primary">Salvar</button>
@@ -184,6 +205,68 @@
     </div>
     <div id="picked"></div>
     <ul id="pool-list"></ul>
+  </div>
+</div>
+
+<div id="mobile-kanban-modal" class="modal hidden">
+  <div class="modal-box" style="width: min(420px, 100%)">
+    <h3>Kanbans</h3>
+    <ul id="mobile-kanban-list" class="mobile-kanban-list"></ul>
+    <div class="modal-actions">
+      <div class="spacer"></div>
+      <button id="mobile-kanban-close" class="ghost">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="mobile-menu-modal" class="modal hidden">
+  <div class="modal-box" style="width: min(360px, 100%)">
+    <h3>Menu</h3>
+    <div class="mobile-menu-list">
+      <button data-action="search">🔍 Buscar</button>
+      <button data-action="pool">🎲 A fazer (pool)</button>
+      <button data-action="add-kanban">+ Kanban</button>
+      <button data-action="add-panel">+ Painel</button>
+      <button data-action="import">Importar Trello</button>
+      <button data-action="backup">💾 Backup</button>
+      <button data-action="theme">Alternar tema</button>
+    </div>
+    <div class="modal-actions">
+      <div class="spacer"></div>
+      <button id="mobile-menu-close" class="ghost">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="auth-modal" class="modal hidden">
+  <div class="modal-box auth-box">
+    <h3>Kanbanões</h3>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab is-active" data-tab="login">Entrar</button>
+      <button type="button" class="auth-tab" data-tab="signup">Criar conta</button>
+    </div>
+    <form id="auth-form">
+      <label class="field">E-mail
+        <input type="email" id="auth-email" required autocomplete="email">
+      </label>
+      <label class="field">Senha
+        <input type="password" id="auth-password" required minlength="6" autocomplete="current-password">
+      </label>
+      <div id="auth-error" class="auth-msg is-error hidden"></div>
+      <div id="auth-info" class="auth-msg hidden"></div>
+      <button type="submit" id="auth-submit" class="primary">Entrar</button>
+    </form>
+    <p class="hint" style="text-align:center;margin:0">
+      <a href="#" id="auth-forgot">Esqueci a senha</a>
+    </p>
+    <div id="auth-migration" class="auth-migration hidden">
+      <p><b>Você tem dados locais.</b> Enviar para a nuvem (assim você acessa de outros dispositivos) ou descartar e começar com o que já está lá?</p>
+      <div class="modal-actions">
+        <button id="auth-upload" class="primary">Enviar para a nuvem</button>
+        <button id="auth-fresh" class="ghost">Descartar e começar limpo</button>
+      </div>
+    </div>
+    <button id="auth-offline" class="ghost auth-offline">Continuar sem conta (só neste dispositivo)</button>
   </div>
 </div>
 

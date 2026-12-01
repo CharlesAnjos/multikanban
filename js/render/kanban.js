@@ -3,6 +3,7 @@ import { uid, dndTypes } from '../utils.js';
 import { isBlocked } from '../deps.js';
 import { openModal } from '../modals/item.js';
 import { openColorPicker } from '../colorpicker.js';
+import { isMobile, getActiveKanban, getActiveColumn } from '../mobile.js';
 
 function cleanupDrag() {
   document.querySelectorAll('.drop-indicator, .col-drop-indicator, .item-drop-indicator').forEach((x) => x.remove());
@@ -16,6 +17,10 @@ export function kanbanEl(k) {
   const sec = document.createElement('section');
   sec.className = 'kanban' + (k.collapsed ? ' collapsed' : '');
   sec.dataset.kanbanId = k.id;
+  if (isMobile()) {
+    const active = getActiveKanban();
+    if (active && active.id === k.id) sec.classList.add('is-active');
+  }
   if (k.color) {
     sec.classList.add('has-color');
     sec.style.setProperty('--kanban-color', k.color);
@@ -145,6 +150,13 @@ export function kanbanEl(k) {
 function columnEl(k, c) {
   const col = document.createElement('div');
   col.className = 'col';
+  if (isMobile()) {
+    const activeK = getActiveKanban();
+    const activeC = getActiveColumn(k);
+    if (activeK && activeK.id === k.id && activeC && activeC.id === c.id) {
+      col.classList.add('is-active');
+    }
+  }
 
   const head = document.createElement('div');
   head.className = 'col-head';

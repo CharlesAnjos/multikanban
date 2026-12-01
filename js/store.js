@@ -21,6 +21,7 @@ function migrate(s) {
       if (typeof p.weight !== "number") p.weight = 1;
     }
   }
+  if (!s.mobile || typeof s.mobile !== "object") s.mobile = {};
   if (!s.settings || typeof s.settings !== "object") s.settings = {};
   if (!s.settings.theme) s.settings.theme = "auto";
   const validTypes = Object.keys(TYPES);
@@ -80,4 +81,8 @@ export function replaceState(newState) {
   for (const k of Object.keys(state)) delete state[k];
   Object.assign(state, migrate(newState));
   save();
+}
+
+export function saveOnly() {
+  localStorage.setItem(KEY, JSON.stringify(state));
 }

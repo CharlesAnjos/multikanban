@@ -9,9 +9,17 @@ import { wireSearch, closeSearch } from './modals/search.js';
 import { wireQuickAdd, openQuickAdd, closeQuickAdd, isQuickAddOpen } from './modals/quickadd.js';
 import { wireHoverTracking, getHoveredKanbanId } from './hover.js';
 import { wireTheme } from './theme.js';
+import { wireMobile, isMobile, ensureActiveExists } from './mobile.js';
+import { wireAuth, checkSession } from './auth.js';
+import { scheduleSync } from './sync.js';
 
-const render = () => { renderPanels(); renderPool(); };
+const render = () => {
+  if (isMobile()) ensureActiveExists();
+  renderPanels();
+  renderPool();
+};
 subscribe(render);
+subscribe(() => scheduleSync());
 
 function anyModalOpen() {
   return ['modal', 'search-modal', 'quickadd-modal', 'import-modal', 'backup-modal', 'pool-modal']
@@ -54,6 +62,8 @@ wireSearch();
 wireQuickAdd();
 wireHoverTracking();
 wireTheme();
+wireMobile();
+wireAuth();
 
 /* ---------- atalhos ---------- */
 
@@ -91,9 +101,14 @@ document.addEventListener('keydown', (e) => {
   if (!$('modal').classList.contains('hidden')) closeModal();
   else if (!$('search-modal').classList.contains('hidden')) closeSearch();
   else if (isQuickAddOpen()) closeQuickAdd();
+  else if (!$('mobile-kanban-modal').classList.contains('hidden')) $('mobile-kanban-modal').classList.add('hidden');
+  else if (!$('mobile-menu-modal').classList.contains('hidden')) $('mobile-menu-modal').classList.add('hidden');
   else if (!$('import-modal').classList.contains('hidden')) $('import-modal').classList.add('hidden');
   else if (!$('backup-modal').classList.contains('hidden')) $('backup-modal').classList.add('hidden');
   else if (!$('pool-modal').classList.contains('hidden')) $('pool-modal').classList.add('hidden');
 });
 
-render();
+(async () => {
+  render();                    // pinta com dados locais
+  await checkSession();        // se logado, puxa; se não, mostra modal
+})();

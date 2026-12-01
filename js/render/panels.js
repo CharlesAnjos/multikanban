@@ -1,10 +1,11 @@
 import { state, getKanban, emit, defaultColumns } from '../store.js';
 import { uid, dndTypes } from '../utils.js';
 import { kanbanEl } from './kanban.js';
+import { isMobile, getActiveKanban } from '../mobile.js';
 
 export function renderPanels() {
   const wrap = document.getElementById("panels");
-  wrap.innerHTML = "";
+  wrap.innerHTML = '';
   for (const p of state.layout.panels) wrap.appendChild(renderPanel(p));
 }
 
@@ -13,6 +14,13 @@ function renderPanel(panel) {
   el.className = "panel";
   el.dataset.panelId = panel.id;
   el.style.flex = `${panel.weight || 1} 1 0`;
+
+  if (isMobile()) {
+    const active = getActiveKanban();
+    if (active && panel.kanbanIds.includes(active.id)) {
+      el.classList.add('is-active');
+    }
+  }
 
   // controles (hover)
   const controls = document.createElement("div");

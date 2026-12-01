@@ -13,8 +13,27 @@ export function openModal(opts) {
   $("f-title").value = item ? item.title : "";
   $("f-desc").value = item ? (item.description || "") : "";
   $("f-tags").value = item && item.tags ? item.tags.join(", ") : "";
-  $("dep-search").value = "";
 
+  const moveSel = $('f-move');
+  const moveWrap = $('f-move-wrap');
+  if (moveSel && moveWrap) {
+    moveSel.innerHTML = '';
+    for (const kb of state.kanbans) {
+      const group = document.createElement('optgroup');
+      group.label = kb.title;
+      for (const cc of kb.columns) {
+        const o = document.createElement('option');
+        o.value = `${kb.id}:${cc.id}`;
+        o.textContent = cc.name;
+        if (item && item.kanbanId === kb.id && item.columnId === cc.id) o.selected = true;
+        group.appendChild(o);
+      }
+      moveSel.appendChild(group);
+    }
+    moveWrap.style.display = item ? '' : 'none';
+  }
+
+  $("dep-search").value = "";
   renderDepChips();
   renderDepResults("");
 
@@ -120,7 +139,18 @@ function saveModal() {
   }
 
   if (item) {
-    item.title = title; item.description = description; item.tags = tags; item.deps = deps;
+    item.title = title;
+    item.description = description;
+    item.tags = tags;
+    item.deps = deps;
+
+    const moveVal = $('f-move') ? $('f-move').value : '';
+    if (moveVal) {
+      const [kid, cid] = moveVal.split(':');
+      const tk = state.kanbans.find((x) => x.id === kid);
+      const tc = tk && tk.columns.find((x) => x.id === cid);
+      if (tk && tc) { item.kanbanId = kid; item.columnId = cid; }
+    }
   } else {
     state.items.push({
       id: uid(), kanbanId: editing.kanbanId, columnId: editing.columnId,
